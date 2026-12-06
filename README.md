@@ -1,6 +1,6 @@
 # Affine IPL
 
-The Rust IBM Z IPL loader, CKD image packager, and V4 nucleus handoff.
+The Rust IBM Z IPL stages and V4 nucleus handoff.
 
 ## Host tooling
 
@@ -27,8 +27,7 @@ objcopy = "/usr/bin/llvm-objcopy"
 Bootstrap accepts `--dasdload`, `--hercules`, and `--objcopy` to select
 executables explicitly. It retains existing choices unless an override is
 supplied. Preparing stages uses a Rust ELF reader. Enable `--verify-objcopy`
-to compare the results with the installed objcopy. Creating the CKD volume
-requires the Hercules `dasdload64` or `dasdload` utility.
+to compare the results with the installed objcopy. Creating a Hercules test volume is owned by Affine's test xtask. The IPL crate only builds and validates the stages.
 
 ```sh
 affine-ipl prepare --stage1 zxfl_stage1.elf --stage2 zxfl_stage2.elf --out loaders
