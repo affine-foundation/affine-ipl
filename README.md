@@ -1,14 +1,13 @@
 # Affine IPL
 
-IBM Z IPL tooling and the loader-to-nucleus handoff. This release prepares
-and packages the existing ZXFL stages. The Rust guest stages are in development.
+The Rust IBM Z IPL loader, CKD image packager, and V4 nucleus handoff.
 
 ## Host tooling
 
 Install the host tool from the release tag.
 
 ```sh
-cargo install --git https://github.com/assembler-0/affine-ipl --tag v0.1.0 --locked affine-ipl-xtask
+cargo install --git https://github.com/assembler-0/affine-ipl --tag v0.2.0 --locked affine-ipl-xtask
 ```
 
 Run `affine-ipl bootstrap` to discover installed tools. In a source checkout,
@@ -44,10 +43,27 @@ Use `--module DATASET=FILE` to add an opaque boot module. The packager
 preserves its exact byte length. The caller supplies any authentication
 envelope required by the nucleus.
 
-In an Affine checkout, select the prepared stage pair with
-`cargo xtask config --ipl-artifacts /path/to/loaders`. Affine discovers
-`affine-ipl` on PATH or uses the executable configured with
-`cargo xtask config --ipl-packager /path/to/affine-ipl`.
+## Build the Rust stages
+
+Run these commands in the source checkout with nightly Rust and `rust-src`.
+
+```sh
+cargo xtask build --out target/ipl
+```
+
+The output directory contains the Stage 1 IPL record, flat Stage 2, and both
+symbol ELFs. The build uses Rust's integrated assembler and `rust-lld`.
+Stage 1 and Stage 2 boot from a read-only 3390 CKD volume. Stage 2 discovers
+storage and CPUs, loads the nucleus ELF and requested modules, and transfers
+control through the V4 handoff. The nucleus handles root-image authentication.
+Nucleus-image authentication in the loader is pending.
+
+In an Affine checkout, run `cargo xtask bootstrap --non-interactive`. It looks
+for the host tool on PATH and a sibling `affine-ipl` checkout. Use
+`cargo xtask config --ipl-source /path/to/affine-ipl` for a different checkout
+or `cargo xtask config --ipl-artifacts /path/to/loaders` for a prepared stage
+pair. Use `cargo xtask config --ipl-packager /path/to/affine-ipl` to select the
+host executable explicitly.
 
 ## Rust API
 
@@ -56,7 +72,7 @@ ELF and card formats. Each feature builds on host and freestanding targets.
 
 ```toml
 [dependencies]
-affine-ipl = { git = "https://github.com/assembler-0/affine-ipl", tag = "v0.1.0", default-features = false, features = ["protocol"] }
+affine-ipl = { git = "https://github.com/assembler-0/affine-ipl", tag = "v0.2.0", default-features = false, features = ["protocol"] }
 ```
 
 Generate the API reference with

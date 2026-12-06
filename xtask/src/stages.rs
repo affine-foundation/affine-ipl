@@ -17,6 +17,63 @@ pub const DECK_FILE: &str = "core.zxfoundationloader00.sys";
 pub const STAGE2_FILE: &str = "core.zxfoundationloader01.sys";
 
 #[derive(Args)]
+pub struct Build {
+    /// Source checkout containing the guest manifest and linker scripts.
+    #[arg(long, default_value = ".")]
+    source: PathBuf,
+    #[arg(long)]
+    out: PathBuf,
+    /// Compare both flattened stages with the configured objcopy.
+    #[arg(long)]
+    verify_objcopy: bool,
+}
+
+const GUEST_TARGET: &str = "s390x-unknown-none-softfloat";
+
+pub fn build(config: &Path, args: Build) -> Result<()> {
+    let guest = args.source.join("guest");
+    let manifest = guest.join("Cargo.toml");
+    ensure!(
+        manifest.is_file(),
+        "guest sources missing in {}",
+        guest.display()
+    );
+    let target = guest.join("target");
+    crate::config::check(
+        Command::new("cargo")
+            .args(["build", "--locked", "--release", "--target", GUEST_TARGET])
+            .args([
+                "-Zbuild-std=core",
+                "-Zbuild-std-features=compiler-builtins-mem",
+            ])
+            .arg("--manifest-path")
+            .arg(manifest)
+            .arg("--target-dir")
+            .arg(&target),
+        "build the IPL stages",
+    )?;
+    let directory = target.join(GUEST_TARGET).join("release");
+    let stage1 = directory.join("affine-ipl-stage1");
+    let stage2 = directory.join("affine-ipl-stage2");
+    prepare(
+        config,
+        Prepare {
+            stage1: stage1.clone(),
+            stage2: stage2.clone(),
+            out: args.out.clone(),
+            verify_objcopy: args.verify_objcopy,
+        },
+    )?;
+    for (source, name) in [(stage1, "stage1.elf"), (stage2, "stage2.elf")] {
+        let mut input = fs::File::open(source)?;
+        write_artifact(&args.out, name, |output| {
+            std::io::copy(&mut input, output).map(|_| ())
+        })?;
+    }
+    Ok(())
+}
+
+#[derive(Args)]
 pub struct Prepare {
     #[arg(long)]
     stage1: PathBuf,

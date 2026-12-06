@@ -1,6 +1,6 @@
 [package]
 name = "affine-ipl"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "IBM Z IPL loader formats and nucleus handoff"
@@ -8,6 +8,7 @@ repository = "https://github.com/assembler-0/affine-ipl"
 
 [workspace]
 members = ["xtask"]
+exclude = ["guest"]
 resolver = "3"
 
 [features]

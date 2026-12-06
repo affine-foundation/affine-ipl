@@ -22,6 +22,8 @@ struct Cli {
 enum Command {
     /// Find installed tools and save their paths.
     Bootstrap(config::Bootstrap),
+    /// Build and prepare both Rust guest stages.
+    Build(stages::Build),
     /// Flatten the linked stages and generate a CKD IPL card deck.
     Prepare(stages::Prepare),
     /// Check a linked stage and print its initialized range.
@@ -38,6 +40,7 @@ fn main() -> Result<()> {
         .unwrap_or_else(|| PathBuf::from("xtask/.cache/config.toml"));
     match cli.command {
         Command::Bootstrap(args) => config::bootstrap(&path, args),
+        Command::Build(args) => stages::build(&path, args),
         Command::Prepare(args) => stages::prepare(&path, args),
         Command::Inspect(args) => stages::inspect(args),
         Command::Package(args) => media::package(&path, args),

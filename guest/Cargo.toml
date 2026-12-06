@@ -1,0 +1,25 @@
+[package]
+name = "affine-ipl-guest"
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+affine-ipl = { path = "..", default-features = false, features = ["loader", "protocol"] }
+affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0", default-features = false }
+
+[profile.release]
+panic = "abort"
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+
+[[bin]]
+name = "affine-ipl-stage1"
+path = "src/stage1/main.rs"
+test = false
+
+[[bin]]
+name = "affine-ipl-stage2"
+path = "src/stage2/main.rs"
+test = false

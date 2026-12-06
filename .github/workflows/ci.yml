@@ -28,3 +28,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup show
       - run: cargo check --locked -p affine-ipl --features loader --target s390x-unknown-none-softfloat -Zbuild-std=core
+      - run: cargo fmt --manifest-path guest/Cargo.toml --check
+      - run: cargo clippy --manifest-path guest/Cargo.toml --locked --release --target s390x-unknown-none-softfloat -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem -- -D warnings
+      - run: cargo xtask build --out target/ipl
