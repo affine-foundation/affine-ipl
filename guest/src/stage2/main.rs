@@ -44,9 +44,6 @@ enum Stop {
 extern "C" fn stage2_main(subchannel: u32) -> ! {
     machine_ipl::install_wait_psws(0xaff2_0000);
     let console = console::Console::open();
-    if let Some(console) = &console {
-        console.write("Affine IPL: Rust Stage 2");
-    }
     let mut volume = ckd::Volume::open(channel::Channel::new(subchannel, 0xaff2_0000))
         .unwrap_or_else(|_| stop(Stop::Volume));
     let parms = image::Parmfile::read(&mut volume).unwrap_or_else(|reason| stop(reason));
