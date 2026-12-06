@@ -39,7 +39,7 @@ pub fn build(source: Option<&Path>, out: &Path) -> Result<()> {
     let status = Command::new(cargo)
         .args([
             "build",
-            "--locked",
+            "--offline",
             "--release",
             "--target",
             "s390x-unknown-none-softfloat",
