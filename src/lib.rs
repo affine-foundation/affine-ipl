@@ -4,6 +4,11 @@
 
 #![no_std]
 
+#[cfg(feature = "host")]
+extern crate std;
+
+#[cfg(feature = "host")]
+pub mod host;
 #[cfg(feature = "loader")]
 pub mod loader;
 #[cfg(feature = "protocol")]

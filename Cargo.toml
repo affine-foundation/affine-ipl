@@ -1,6 +1,6 @@
 [package]
 name = "affine-ipl"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "IBM Z IPL loader formats and nucleus handoff"
@@ -15,7 +15,10 @@ resolver = "3"
 default = ["protocol"]
 protocol = ["dep:affine-uf", "dep:bitflags"]
 loader = []
+host = ["loader", "dep:anyhow", "dep:tempfile"]
 
 [dependencies]
 affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0", default-features = false, optional = true }
 bitflags = { version = "2", optional = true }
+anyhow = { version = "1", optional = true }
+tempfile = { version = "3", optional = true }

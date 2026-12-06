@@ -11,49 +11,28 @@ use toml::{Table, Value};
 
 #[derive(Args)]
 pub struct Bootstrap {
-    #[arg(long)]
-    dasdload: Option<PathBuf>,
+    /// Optional reference tool for checking the Rust image flattener.
     #[arg(long)]
     objcopy: Option<PathBuf>,
-    #[arg(long)]
-    hercules: Option<PathBuf>,
 }
+
+const OBJCOPY: &[&str] = &["llvm-objcopy", "s390x-linux-gnu-objcopy"];
 
 pub fn bootstrap(path: &Path, args: Bootstrap) -> Result<()> {
     let mut settings = load(path)?;
-    for (table, key, explicit, defaults) in [
-        (
-            "dasd",
-            "dasdload_path",
-            args.dasdload.as_deref(),
-            &["dasdload64", "dasdload"][..],
-        ),
-        (
-            "dasd",
-            "hercules_path",
-            args.hercules.as_deref(),
-            &["hercules"][..],
-        ),
-        (
-            "tools",
-            "objcopy",
-            args.objcopy.as_deref(),
-            &["llvm-objcopy", "s390x-linux-gnu-objcopy"][..],
-        ),
-    ] {
-        if explicit.is_some() || configured(&settings, table, key)?.is_none() {
-            let detected = find(explicit, defaults)?;
-            if let Some(tool) = detected {
-                let value = tool.to_str().context("tool path is not UTF-8")?;
-                let section = settings
-                    .entry(table)
-                    .or_insert_with(|| Value::Table(Table::new()));
-                section
-                    .as_table_mut()
-                    .with_context(|| format!("{table} must be a TOML table"))?
-                    .insert(key.into(), Value::String(value.into()));
-            }
-        }
+    if args.objcopy.is_some() || configured(&settings, "tools", "objcopy")?.is_none() {
+        let Some(tool) = find(args.objcopy.as_deref(), OBJCOPY)? else {
+            eprintln!("No reference objcopy found. Stage builds use the Rust flattener.");
+            return Ok(());
+        };
+        let value = tool.to_str().context("tool path is not UTF-8")?;
+        let section = settings
+            .entry("tools")
+            .or_insert_with(|| Value::Table(Table::new()));
+        section
+            .as_table_mut()
+            .context("tools must be a TOML table")?
+            .insert("objcopy".into(), Value::String(value.into()));
     }
     let parent = path
         .parent()
@@ -68,19 +47,11 @@ pub fn bootstrap(path: &Path, args: Bootstrap) -> Result<()> {
     Ok(())
 }
 
-pub fn select(
-    path: &Path,
-    table: &str,
-    key: &str,
-    explicit: Option<&Path>,
-    defaults: &[&str],
-) -> Result<PathBuf> {
+pub fn select_objcopy(path: &Path) -> Result<PathBuf> {
     let settings = load(path)?;
-    let configured = configured(&settings, table, key)?;
-    find(explicit.or(configured), defaults)?.with_context(|| {
+    find(configured(&settings, "tools", "objcopy")?, OBJCOPY)?.with_context(|| {
         format!(
-            "install {} or configure {table}.{key} in {}",
-            defaults.join(" or "),
+            "install llvm-objcopy or configure tools.objcopy in {}",
             path.display()
         )
     })

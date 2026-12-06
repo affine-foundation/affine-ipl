@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod config;
-mod media;
 mod stages;
 
 use anyhow::Result;
@@ -9,7 +8,7 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(about = "Prepare IBM Z IPL stages and boot media")]
+#[command(about = "Build and inspect IBM Z IPL stages")]
 struct Cli {
     /// Tool settings file. Also accepts AFFINE_TOOL_CONFIG.
     #[arg(long, global = true)]
@@ -28,8 +27,6 @@ enum Command {
     Prepare(stages::Prepare),
     /// Check a linked stage and print its initialized range.
     Inspect(stages::Inspect),
-    /// Create a bootable CKD volume using Hercules dasdload.
-    Package(media::Package),
 }
 
 fn main() -> Result<()> {
@@ -43,6 +40,5 @@ fn main() -> Result<()> {
         Command::Build(args) => stages::build(&path, args),
         Command::Prepare(args) => stages::prepare(&path, args),
         Command::Inspect(args) => stages::inspect(args),
-        Command::Package(args) => media::package(&path, args),
     }
 }

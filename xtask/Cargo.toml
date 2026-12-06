@@ -1,17 +1,22 @@
 [package]
 name = "affine-ipl-xtask"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 license = "Apache-2.0"
 
 [[bin]]
 name = "affine-ipl"
 path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap", "dep:toml", "dep:which"]
 
 [dependencies]
 affine-ipl = { path = "..", default-features = false, features = ["loader"] }
 anyhow = "1"
-clap = { version = "4.5", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"], optional = true }
 tempfile = "3"
-toml = "1"
-which = "8"
+toml = { version = "1", optional = true }
+which = { version = "8", optional = true }
