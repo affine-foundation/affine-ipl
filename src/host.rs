@@ -4,11 +4,10 @@
 
 use crate::loader::{
     deck,
-    elf::{self, Image, Stage},
+    elf::{Image, Stage},
 };
 use anyhow::{Context, Result, ensure};
 use std::{
-    borrow::ToOwned,
     format,
     fs::{self, File},
     io::{self, Write},
