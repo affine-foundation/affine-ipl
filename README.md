@@ -7,7 +7,7 @@ The Rust IBM Z IPL stages and V4 nucleus handoff.
 Install the host tool from the release tag.
 
 ```sh
-cargo install --git https://github.com/assembler-0/affine-ipl --tag v0.2.1 --locked affine-ipl-xtask
+cargo install --git https://github.com/affine-foundation/affine-ipl --tag v0.3.8 --locked affine-ipl-xtask
 ```
 
 Run `affine-ipl bootstrap` to discover installed tools. In a source checkout,
@@ -61,7 +61,7 @@ In an Affine checkout, run `cargo xtask bootstrap --non-interactive`. It looks
 for the host tool on PATH and a sibling `affine-ipl` checkout. Use
 `cargo xtask config --ipl-source /path/to/affine-ipl` for a different checkout
 or `cargo xtask config --ipl-artifacts /path/to/loaders` for a prepared stage
-pair from the [release assets](https://github.com/assembler-0/affine-ipl/releases/tag/v0.2.1).
+pair from the [release assets](https://github.com/affine-foundation/affine-ipl/releases/tag/v0.3.8).
 Use `cargo xtask config --ipl-packager /path/to/affine-ipl` to select the
 host executable explicitly.
 
@@ -72,12 +72,12 @@ ELF and card formats. Each feature builds on host and freestanding targets.
 
 ```toml
 [dependencies]
-affine-ipl = { git = "https://github.com/assembler-0/affine-ipl", tag = "v0.2.1", default-features = false, features = ["protocol"] }
+affine-ipl = { git = "https://github.com/affine-foundation/affine-ipl", tag = "v0.3.8", default-features = false, features = ["protocol"] }
 ```
 
 Generate the API reference with
 `cargo doc --locked -p affine-ipl --all-features --no-deps`.
-[API documentation](https://assembler-0.github.io/affine-ipl/)
+[API documentation](https://affine-foundation.github.io/affine-ipl/)
 
 ## License
 

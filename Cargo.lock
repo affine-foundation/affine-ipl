@@ -27,7 +27,7 @@ dependencies = [
 [[package]]
 name = "affine-uf"
 version = "0.3.0"
-source = "git+https://github.com/assembler-0/affine-uf?tag=v0.3.0#e3b93f573175440569af40947acda44590dd95a3"
+source = "git+https://github.com/affine-foundation/affine-uf?tag=v0.3.0#e3b93f573175440569af40947acda44590dd95a3"
 dependencies = [
  "bitflags",
 ]
