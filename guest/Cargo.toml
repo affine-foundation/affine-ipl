@@ -6,7 +6,7 @@ license = "Apache-2.0"
 
 [dependencies]
 affine-ipl = { path = "..", default-features = false, features = ["loader", "protocol"] }
-affine-uf = { git = "https://github.com/affine-foundation/affine-uf", tag = "v0.3.1", default-features = false }
+affine-uf = { git = "https://github.com/affine-foundation/affine-uf", branch = "master", default-features = false }
 
 [profile.release]
 panic = "abort"

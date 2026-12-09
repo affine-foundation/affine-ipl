@@ -18,7 +18,7 @@ loader = []
 host = ["loader", "dep:anyhow", "dep:tempfile"]
 
 [dependencies]
-affine-uf = { git = "https://github.com/affine-foundation/affine-uf", tag = "v0.3.1", default-features = false, optional = true }
+affine-uf = { git = "https://github.com/affine-foundation/affine-uf", branch = "master", default-features = false, optional = true }
 bitflags = { version = "2", optional = true }
 anyhow = { version = "1", optional = true }
 tempfile = { version = "3", optional = true }
